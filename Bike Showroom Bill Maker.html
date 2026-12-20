@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Bike Showroom Bill Maker</title>
+<meta name="claude:search" content="Bike showroom bill maker. Upload a photo of the RC book and the buyer’s Aadhaar card, the page reads the details (owner, address, registration, chassis, engine, maker, model, colour) and prepares a printable sale bill. Similar to an invoice generator or OCR billing tool.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f5f1;--card:#fff;--ink:#1d1d1b;--mute:#6b6a64;--line:#dedcd3;--acc:#c2410c;--accink:#fff;--ok:#15803d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--card:#212120;--ink:#f1efe8;--mute:#a09e95;--line:#3a3a37;--acc:#f97316;--accink:#1a1a1a;--ok:#4ade80}}
+:root[data-theme="dark"]{--bg:#161615;--card:#212120;--ink:#f1efe8;--mute:#a09e95;--line:#3a3a37;--acc:#f97316;--accink:#1a1a1a;--ok:#4ade80}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:8px 0 2px}
+.sub{color:var(--mute);margin:0 0 16px;font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.card h2{font-size:1.02rem;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label{display:block;font-size:.78rem;color:var(--mute);margin-bottom:3px}
+input,textarea,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:64px;resize:vertical}
+.full{grid-column:1/-1}
+button{font:inherit;cursor:pointer;border-radius:8px;padding:9px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button.p{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
+button:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.st{font-size:.85rem;color:var(--mute)}
+.st.ok{color:var(--ok)}
+.st.er{color:#dc2626}
+img.pv{max-width:140px;max-height:100px;border-radius:6px;border:1px solid var(--line)}
+.note{font-size:.8rem;color:var(--mute);margin-top:8px}
+#bill{background:#fff;color:#111;border:1px solid #bbb;border-radius:6px;padding:22px;font-size:.9rem}
+#bill h3{margin:0;text-align:center;font-size:1.25rem}
+#bill .c{text-align:center;color:#444;margin:2px 0}
+#bill table{width:100%;border-collapse:collapse;margin-top:12px}
+#bill td{border:1px solid #999;padding:6px 8px;vertical-align:top}
+#bill td.k{width:32%;background:#f1f1f1;font-weight:600}
+#bill .meta{display:flex;justify-content:space-between;margin-top:12px;font-weight:600}
+#bill .sig{display:flex;justify-content:space-between;margin-top:46px}
+.scroll{overflow-x:auto}
+@media print{
+ body{background:#fff}
+ main>*:not(#billwrap){display:none!important}
+ #billwrap{display:block!important;border:0;padding:0;margin:0}
+ #billwrap .noprint{display:none!important}
+ #bill{border:0}
+}
+:root:root:root{--bg:#120708;--card:#1e0e10;--ink:#fff4e6;--mute:#d2b3aa;--line:#5a2a2e;--acc:#ffd400;--accink:#2a1200;--ok:#4ade80;color-scheme:dark}
+body{background:radial-gradient(900px 520px at 88% -8%,rgba(255,60,30,.5),transparent 60%),radial-gradient(700px 420px at -8% 35%,rgba(255,212,0,.16),transparent 60%),linear-gradient(160deg,#32060a 0%,#140708 48%,#000 100%) fixed;min-height:100vh}
+main>h1,main>p.sub{display:none}
+.hero{text-align:center;padding:22px 8px 10px;perspective:900px}
+.hero .t3d{display:inline-block;font:900 italic clamp(2.5rem,10vw,4.6rem)/1.05 "Arial Black",Impact,system-ui,sans-serif;letter-spacing:1px;background:linear-gradient(180deg,#fff 0%,#ffe45c 50%,#ff8a00 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 #8a2000) drop-shadow(0 2px 0 #7a1b00) drop-shadow(0 3px 0 #6a1500) drop-shadow(0 4px 0 #5a1000) drop-shadow(0 5px 0 #4a0c00) drop-shadow(0 16px 14px rgba(0,0,0,.65));transform:rotateX(16deg) rotateY(-7deg);transition:transform .4s}
+.hero .t3d:hover{transform:rotateX(4deg) rotateY(5deg) scale(1.03)}
+.hero .bar{height:6px;width:min(560px,88%);margin:12px auto 10px;background:linear-gradient(90deg,transparent,#ffd400,transparent);border-radius:6px}
+.hero .tag{display:inline-block;padding:7px 20px;background:linear-gradient(180deg,#1a1a1a,#000);color:#fff;font-weight:800;letter-spacing:2px;font-size:.85rem;border:2px solid #ffd400;border-radius:30px;box-shadow:0 5px 0 #7a5a00,0 10px 18px rgba(0,0,0,.6);transform:skewX(-8deg)}
+.hero .hsub{color:var(--mute);margin:14px 0 10px;font-size:.92rem}
+.hero .chk{height:14px;max-width:520px;margin:0 auto;border-radius:3px;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/14px 14px;opacity:.75;transform:perspective(300px) rotateX(35deg)}
+.card{position:relative;background:linear-gradient(145deg,#2f1215,#190a0c);border:1px solid #5a2a2e;border-radius:18px;padding:18px 18px 18px 24px;box-shadow:0 1px 0 rgba(255,255,255,.09) inset,0 10px 0 -4px #0b0304,0 24px 32px rgba(0,0,0,.55);transition:transform .25s,box-shadow .25s}
+.card::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:6px;border-radius:0 6px 6px 0;background:linear-gradient(180deg,#ffd400,#ff3d1f)}
+.card:hover{transform:translateY(-4px) perspective(1000px) rotateX(1.5deg)}
+.card h2{font-size:1.12rem;letter-spacing:.3px;background:linear-gradient(90deg,#ffe45c,#ff7a1a);-webkit-background-clip:text;background-clip:text;color:transparent}
+label{color:#e6c9c0;font-weight:600}
+input,textarea,select{background:#0e0506;border:1px solid #5a2a2e;border-radius:10px;box-shadow:inset 0 2px 7px rgba(0,0,0,.65);transition:border-color .15s,box-shadow .15s}
+input:focus,textarea:focus,select:focus{outline:0;border-color:#ffd400;box-shadow:inset 0 2px 7px rgba(0,0,0,.65),0 0 0 3px rgba(255,212,0,.25)}
+input::file-selector-button{margin-right:10px;border:0;border-radius:8px;padding:6px 12px;font-weight:700;color:#2a1200;background:linear-gradient(180deg,#ffe45c,#ffa000);cursor:pointer}
+button{border-radius:12px;font-weight:700;background:linear-gradient(180deg,#42191e,#26101300);background-color:#2a1215;border:1px solid #74363c;box-shadow:0 4px 0 #0b0304,0 9px 14px rgba(0,0,0,.5);transition:transform .08s,box-shadow .08s}
+button:active{transform:translateY(4px);box-shadow:0 0 0 #0b0304,0 2px 6px rgba(0,0,0,.5)}
+button.p{color:#2a1200;background:linear-gradient(180deg,#ffe45c 0%,#ffb300 55%,#ff7a00 100%);border:1px solid #ffe07a;box-shadow:0 5px 0 #a64b00,0 11px 18px rgba(255,120,0,.35);text-shadow:0 1px 0 rgba(255,255,255,.5)}
+button.p:active{transform:translateY(5px);box-shadow:0 0 0 #a64b00,0 3px 8px rgba(255,120,0,.3)}
+#mk{padding:12px 28px;font-size:1.05rem}
+img.pv{transform:perspective(500px) rotateY(-10deg);box-shadow:8px 10px 18px rgba(0,0,0,.65);border:2px solid #ffd400}
+#bill{border:0;border-top:8px solid;border-image:linear-gradient(90deg,#e11d0c,#ffd400) 1;box-shadow:0 18px 30px rgba(0,0,0,.55)}
+#bill h3{color:#b91c1c}
+@media (prefers-reduced-motion:reduce){.card,.hero .t3d,button{transition:none}.card:hover{transform:none}}
+@media print{body{background:#fff!important}.card{box-shadow:none!important;background:none!important;transform:none!important}.card::before{display:none}#bill{box-shadow:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="hero"><div class="t3d">MK MOTORS</div><div class="bar"></div><div class="tag">MULTI BRAND BIKE &amp; SCOOTER</div><p class="hsub">Bill Maker: RC aur Aadhaar ki photo daalo, details apne aap bhar jayengi.</p><div class="chk"></div></div>
+<h1>🏍️ Bike Showroom Bill Maker</h1>
+<p class="sub">RC book aur Aadhaar ki photo daalo, details apne aap bhar jayengi. Check karke bill banao.</p>
+
+<div class="card">
+ <h2>1. Showroom ki details</h2>
+ <div class="grid">
+  <div><label>Showroom ka naam</label><input id="shName" value="MK MOTORS" placeholder="Jaise: Shree Motors"></div>
+  <div><label>Phone</label><input id="shPhone" value="9359335573 (Siraj Khan)"></div>
+  <div class="full"><label>Showroom ka address</label><input id="shAddr" value="Savata Hath, Saravali Savta, Ashagad Road, Dahanu Road - 401602"></div>
+  <div><label>GSTIN (agar ho)</label><input id="shGst"></div>
+ </div>
+</div>
+
+<div class="card">
+ <h2>2. RC book ki photo (seller + bike)</h2>
+ <div class="row">
+  <input type="file" id="rcFile" accept="image/*" style="max-width:300px">
+  <button class="p" id="rcBtn">Details nikalo</button>
+  <img id="rcPv" class="pv" alt="" hidden>
+ </div>
+ <div class="st" id="rcSt"></div>
+ <div class="grid" id="rcGrid"></div>
+</div>
+
+<div class="card">
+ <h2>3. Buyer ka Aadhaar (photo)</h2>
+ <div class="row">
+  <input type="file" id="adFile" accept="image/*" style="max-width:300px">
+  <button class="p" id="adBtn">Details nikalo</button>
+  <img id="adPv" class="pv" alt="" hidden>
+ </div>
+ <div class="st" id="adSt"></div>
+ <div class="grid">
+  <div><label>Buyer ka naam</label><input id="bName"></div>
+  <div><label>Buyer ka phone 1</label><input id="bPhone" type="tel"></div>
+  <div><label>Buyer ka phone 2</label><input id="bPhone2" type="tel"></div>
+  <div><label>Friend / Reference ka naam</label><input id="fName"></div>
+  <div><label>Friend ka phone</label><input id="fPhone" type="tel"></div>
+  <div class="full"><label>Buyer ka address</label><textarea id="bAddr"></textarea></div>
+ </div>
+ <div class="note">Privacy: Aadhaar number nahi nikala jata aur photo kahin save nahi hoti.</div>
+</div>
+
+<div class="card">
+ <h2>4. Bill ki details</h2>
+ <div class="grid">
+  <div><label>Bill number</label><input id="invNo"></div>
+  <div><label>Bill ki date</label><input id="invDate" type="date"></div>
+  <div><label>Price (₹)</label><input id="price" type="number" min="0" placeholder="0"></div>
+  <div><label>Payment</label><select id="pay"><option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Finance / Loan</option></select></div>
+  <div class="full" id="finBox" hidden><div class="grid">
+   <div><label>Finance company</label><input id="finName" list="finList" placeholder="Jaise: Bajaj Finance"><datalist id="finList"><option value="Shalibhadra Finance Limited"><option value="IDFC First Bank"><option value="Bajaj Finance"><option value="TVS Credit"><option value="Hero FinCorp"><option value="HDFC Bank"><option value="IDFC First Bank"><option value="Muthoot Finance"><option value="Shriram Finance"></datalist></div>
+   <div><label>EMI date (har mahine ki)</label><input id="finDate" type="number" min="1" max="31" placeholder="1 se 31"></div>
+   <div><label>Monthly EMI (₹)</label><input id="finEmi" type="number" min="0"></div>
+   <div><label>Tenure (mahine, optional)</label><input id="finTen" type="number" min="0"></div>
+   <div><label>Down payment (₹, optional)</label><input id="finDown" type="number" min="0"></div>
+  </div></div>
+ </div>
+ <div class="row" style="margin-top:12px"><button class="p" id="mk">Bill banao</button></div>
+</div>
+
+<div class="card" id="billwrap" hidden>
+ <div class="row noprint">
+  <button class="p" id="dl">Bill download (HTML)</button>
+  <span class="st">PDF ke liye: upar Export → PDF use karo.</span>
+ </div>
+ <div class="scroll"><div id="bill"></div></div>
+</div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const RC_FIELDS=[
+ ["seller_name","Seller / Owner ka naam"],["seller_address","Seller ka address"],["reg_date","Registration date"],
+ ["reg_no","Registration number"],["chassis_no","Chassis number"],["engine_no","Engine number"],
+ ["maker","Maker"],["model","Model"],["colour","Colour"],["fuel","Fuel"],["mfg_date","Mfg. month/year"]
+];
+const rcVals={};
+RC_FIELDS.forEach(([k,l])=>{
+ const d=document.createElement("div"); if(k==="seller_address")d.className="full";
+ d.innerHTML='<label></label><input id="rc_'+k+'">'; d.firstChild.textContent=l; $("rcGrid").appendChild(d);
+});
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+// persist showroom details (per viewer)
+const SH=["shName","shPhone","shAddr","shGst"];
+try{SH.forEach(k=>{const v=localStorage.getItem("bm_"+k);if(v)$(k).value=v;});}catch(e){}
+SH.forEach(k=>$(k).addEventListener("input",()=>{try{localStorage.setItem("bm_"+k,$(k).value);}catch(e){}}));
+$("invDate").value=new Date().toISOString().slice(0,10);
+$("invNo").value="INV-"+new Date().toISOString().slice(2,10).replace(/-/g,"")+"-"+String(Math.floor(Math.random()*900)+100);
+
+function shrink(file){
+ return new Promise((res,rej)=>{
+  const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{const m=1600,s=Math.min(1,m/Math.max(img.width,img.height));
+   const c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+   c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+   c.toBlob(b=>{URL.revokeObjectURL(u);b?res(b):rej(new Error("image"));},"image/jpeg",0.85);};
+  img.onerror=()=>rej(new Error("Image khul nahi payi"));img.src=u;
+ });
+}
+function preview(inp,pv){const f=inp.files[0];if(f){pv.src=URL.createObjectURL(f);pv.hidden=false;}}
+$("rcFile").addEventListener("change",()=>preview($("rcFile"),$("rcPv")));
+$("adFile").addEventListener("change",()=>preview($("adFile"),$("adPv")));
+
+async function extract(fileInp,btn,st,prompt){
+ const f=fileInp.files[0];
+ if(!f){st.className="st er";st.textContent="Pehle photo chuno.";return null;}
+ btn.disabled=true;st.className="st";st.textContent="Photo padh raha hu…";
+ try{
+  const sample=await claude.use("sample");
+  if(!sample)throw new Error("Ye feature yahan available nahi hai. Claude ke andar page kholo.");
+  const lim=await sample.limits();
+  if(!lim.images)throw new Error("Photo padhna abhi support nahi hai.");
+  const blob=await shrink(f);
+  const out=await sample.json(prompt,{images:[blob],modelTier:"default",cache:false});
+  st.className="st ok";st.textContent="Ho gaya. Neeche details check karke galti ho to sudhar lo.";
+  return out;
+ }catch(e){
+  st.className="st er";
+  st.textContent=e&&e.code==="not_granted"?"Permission nahi mili.":(e&&e.message)||"Kuch gadbad hui, dobara try karo.";
+  return null;
+ }finally{btn.disabled=false;}
+}
+
+$("rcBtn").addEventListener("click",async()=>{
+ const p=`Ye ek Indian vehicle Registration Certificate (RC book / smart card) ki photo hai. Sirf JSON object do, koi aur text ya backticks nahi. Keys: seller_name (registered owner), seller_address, reg_date (date of registration, DD-MM-YYYY), reg_no, chassis_no, engine_no, maker (manufacturer name), model, colour, fuel, mfg_date (month/year of manufacture). Jo field photo me saaf na dikhe uska value empty string "" rakho, andaza mat lagao. Chassis aur engine number akshar-akshar sahi copy karo.`;
+ const o=await extract($("rcFile"),$("rcBtn"),$("rcSt"),p);
+ if(o)RC_FIELDS.forEach(([k])=>{$("rc_"+k).value=o[k]==null?"":String(o[k]);});
+});
+$("adBtn").addEventListener("click",async()=>{
+ const p=`Ye Aadhaar card ki photo hai. Sirf JSON object do, koi aur text ya backticks nahi. Keys: name (English me, agar sirf Hindi/regional me ho to Roman me likho), address (poora address ek line me). Aadhaar number, VID ya koi aur number output me mat do. Jo saaf na dikhe wo "" rakho.`;
+ const o=await extract($("adFile"),$("adBtn"),$("adSt"),p);
+ if(o){$("bName").value=o.name||"";$("bAddr").value=o.address||"";}
+});
+
+function inr(n){const v=Number(n)||0;return "₹ "+v.toLocaleString("en-IN");}
+function dmy(s){if(!s)return"";const p=s.split("-");return p.length===3?p[2]+"-"+p[1]+"-"+p[0]:s;}
+function togFin(){$("finBox").hidden=$("pay").value.indexOf("Finance")!==0;}
+$("pay").addEventListener("change",togFin);togFin();
+let billHtml="";
+$("mk").addEventListener("click",()=>{
+ const g=k=>$("rc_"+k).value.trim();
+ const rows=[
+  ["Maker",g("maker")],["Model",g("model")],["Colour",g("colour")],["Registration No.",g("reg_no")],
+  ["Registration Date",g("reg_date")],["Chassis No.",g("chassis_no")],["Engine No.",g("engine_no")],
+  ["Fuel",g("fuel")],["Mfg. Month/Year",g("mfg_date")]
+ ].filter(r=>r[1]);
+ const t=r=>r.map(x=>'<tr><td class="k">'+esc(x[0])+'</td><td>'+esc(x[1])+'</td></tr>').join("");
+ const sh=esc($("shName").value||"Bike Showroom");
+ const phs=[$("bPhone").value.trim(),$("bPhone2").value.trim()].filter(Boolean).join(", ");
+ const fn=$("fName").value.trim(),fp=$("fPhone").value.trim();
+ const frow=(fn||fp)?'<tr><td class="k">Friend / Reference</td><td>'+esc(fn)+(fp?'<br>Phone: '+esc(fp):'')+'</td></tr>':'';
+ let fin="";
+ if($("pay").value.indexOf("Finance")===0){
+  const fr=(k,v)=>v?'<tr><td class="k">'+k+'</td><td>'+esc(v)+'</td></tr>':'';
+  const d=$("finDate").value.trim();
+  fin=fr("Finance Company",$("finName").value.trim())
+   +fr("Down Payment",$("finDown").value?inr($("finDown").value):"")
+   +fr("Monthly EMI",$("finEmi").value?inr($("finEmi").value):"")
+   +fr("EMI Date",d?"Har mahine ki "+d+" tareekh":"")
+   +fr("Tenure",$("finTen").value?$("finTen").value+" mahine":"");
+ }
+ billHtml='<h3>'+sh+'</h3><div class="c"><b>Multi Brand Bike &amp; Scooter | Two Wheeler Showroom</b></div>'
+  +'<div class="c">'+esc($("shAddr").value)+'</div>'
+  +'<div class="c">'+($("shPhone").value?'Phone: '+esc($("shPhone").value):'')+($("shGst").value?' &nbsp; GSTIN: '+esc($("shGst").value):'')+'</div>'
+  +'<h3 style="font-size:1.05rem;margin-top:10px;text-decoration:underline">SALE BILL</h3>'
+  +'<div class="meta"><span>Bill No: '+esc($("invNo").value)+'</span><span>Date: '+esc(dmy($("invDate").value))+'</span></div>'
+  +'<table><tr><td class="k">Seller (RC Owner)</td><td><b>'+esc(g("seller_name"))+'</b><br>'+esc(g("seller_address"))+'</td></tr>'
+  +'<tr><td class="k">Buyer</td><td><b>'+esc($("bName").value)+'</b><br>'+esc($("bAddr").value)+(phs?'<br>Phone: '+esc(phs):'')+'</td></tr>'+frow+'</table>'
+  +'<table>'+t(rows)+'</table>'
+  +'<table><tr><td class="k">Sale Price</td><td><b>'+esc(inr($("price").value))+'</b></td></tr>'
+  +'<tr><td class="k">Payment Mode</td><td>'+esc($("pay").value)+'</td></tr>'+fin+'</table>'
+  +'<div class="sig"><span>Seller ke sign</span><span>Buyer ke sign</span><span>For '+sh+'</span></div>';
+ $("bill").innerHTML=billHtml;
+ $("billwrap").hidden=false;
+ $("billwrap").scrollIntoView({behavior:"smooth"});
+});
+
+$("dl").addEventListener("click",async()=>{
+ try{
+  const d=await claude.use("downloads");
+  if(!d){$("dl").textContent="Download yahan available nahi, Export → PDF use karo";return;}
+  const css="body{font-family:system-ui,sans-serif;margin:20px}h3{text-align:center;margin:4px}.c{text-align:center}table{width:100%;border-collapse:collapse;margin-top:12px}td{border:1px solid #999;padding:6px 8px;vertical-align:top}td.k{width:32%;background:#f1f1f1;font-weight:600}.meta,.sig{display:flex;justify-content:space-between}.sig{margin-top:46px}.meta{margin-top:12px;font-weight:600}";
+  const html='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Bill</title><style>'+css+'</style></head><body>'+billHtml+'</body></html>';
+  await d.save({filename:"bill-"+($("invNo").value||"bike")+".html",data:html});
+ }catch(e){}
+});
+</script>
+</body>
+</html>
